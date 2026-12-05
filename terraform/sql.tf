@@ -33,4 +33,8 @@ resource "google_sql_user" "app" {
   name     = "shortener"
   instance = google_sql_database_instance.db.name
   password = random_password.db.result
+
+  # Postgres rechaza DROP ROLE si el rol es dueño de alguna tabla.
+  # ABANDON hace que destroy no intente borrar el usuario: se va con la instancia.
+  deletion_policy = "ABANDON"
 }
