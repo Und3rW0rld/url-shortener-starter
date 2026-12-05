@@ -7,9 +7,15 @@ from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel
 
-# TODO: esto no debería estar aquí
-DB_PASSWORD = os.environ.get("DB_PASSWORD", "Qm7vX2pL9tRk4Wn8Zb3Y")
-SHARED_SECRET = os.environ.get("SHARED_SECRET", "Kll0ckgn4qv7zz3DkPF3IcHB")
+def _required(name: str) -> str:
+    value = os.environ.get(name, "").strip()
+    if not value:
+        raise RuntimeError(f"Falta la variable de entorno {name}")
+    return value
+
+
+DB_PASSWORD = _required("DB_PASSWORD")
+SHARED_SECRET = _required("SHARED_SECRET")
 
 DB_HOST = os.environ.get("DB_HOST", "localhost")
 DB_NAME = os.environ.get("DB_NAME", "shortener")

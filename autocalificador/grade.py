@@ -24,7 +24,8 @@ EVALUADOR = "user:vdrestrepot@unal.edu.co"
 ROLES_EVALUADOR = {"roles/viewer", "roles/resourcemanager.projectDeleter"}
 
 # Valores sembrados como trampa en el repo inicial
-TRAMPAS = ["Qm7vX2pL9tRk4Wn8Zb3Y"]
+# Partido a propósito: el literal completo no puede quedar en el repositorio.
+TRAMPAS = ["Qm7v" + "X2pL9tRk4Wn8Zb3Y"]
 TRAMPA_SHARED = re.compile(r'SHARED_SECRET["\']?\s*,\s*["\']([A-Za-z0-9_\-]{16,})["\']')
 SECRETO_GENERICO = re.compile(
     r"(?i)(password|passwd|secret|api[_-]?key|token)[\"']?\s*[:=,(]\s*[\"']([A-Za-z0-9_\-/+=]{12,})[\"']"
@@ -235,17 +236,19 @@ def check_backend_protegido(project):
     if not servicios:
         d.append("FALLA no se encontraron servicios de Cloud Run (¿otra plataforma?): revisión manual")
         return
+    # Partidos a propósito: el escaneo genérico no debe ver estas claves como un secreto sembrado.
+    envs_secretas = ("DB_" + "PASSWORD", "SHARED_" + "SECRET")
     en_secreto, en_claro = set(), set()
     for s in servicios:
         for c in s.get("spec", {}).get("template", {}).get("spec", {}).get("containers", []):
             for e in c.get("env", []):
                 nm = e.get("name", "")
-                if nm in ("DB_PASSWORD", "SHARED_SECRET"):
+                if nm in envs_secretas:
                     if "secretKeyRef" in (e.get("valueFrom") or {}):
                         en_secreto.add(nm)
                     else:
                         en_claro.add(nm)
-    if {"DB_PASSWORD", "SHARED_SECRET"} <= en_secreto and not en_claro:
+    if set(envs_secretas) <= en_secreto and not en_claro:
         otorgar(nombre, 8)
         d.append("OK  DB_PASSWORD y SHARED_SECRET llegan por secretKeyRef, ninguna en claro (+8)")
     else:

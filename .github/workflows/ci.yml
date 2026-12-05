@@ -1,0 +1,37 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Dependencias
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r app/requirements-dev.txt
+          pip install pip-audit
+
+      - name: Estilo
+        run: ruff check app/
+
+      - name: Vulnerabilidades
+        run: pip-audit -r app/backend/requirements.txt -r app/frontend/requirements.txt
+
+      - name: Tests
+        run: |
+          pytest app/backend/tests
+          pytest app/frontend/tests
+
+      - name: Construcción
+        run: |
+          docker build -t shortener-backend ./app/backend
+          docker build -t shortener-frontend ./app/frontend
