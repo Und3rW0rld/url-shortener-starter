@@ -335,3 +335,9 @@ incluye revisiones adicionales a las de la tabla. Sacar 100 en el autocalificado
 garantiza la nota final.
 
 Al terminar la evaluación, el proyecto se borra (sección 5).
+
+---
+
+## Uso de IA
+
+Utilicé Cursor para investigar y corregir errores durante el desarrollo, mejorar la solución y revisar la implementación.
